@@ -106,19 +106,30 @@ func (cmd *Rotate) Run() error {
 
 // warnOnSelfLockout warns when none of the identities that just decrypted
 // the file are among the new recipients, since the rotated file would be
-// unreadable to the caller. Only X25519 keys can be compared, so the check
-// is skipped when any other recipient type is present.
+// unreadable to the caller. Only native age keys (X25519 and post-quantum
+// hybrid) can be compared, so the check is skipped when any other recipient
+// type is present.
 func warnOnSelfLockout(identities []age.Identity, recipients []age.Recipient) {
 	recSet := map[string]bool{}
 	for _, r := range recipients {
-		x, ok := r.(*age.X25519Recipient)
-		if !ok {
+		switch r := r.(type) {
+		case *age.X25519Recipient:
+			recSet[r.String()] = true
+		case *age.HybridRecipient:
+			recSet[r.String()] = true
+		default:
 			return
 		}
-		recSet[x.String()] = true
 	}
 	for _, id := range identities {
-		if x, ok := id.(*age.X25519Identity); ok && recSet[x.Recipient().String()] {
+		var rec string
+		switch id := id.(type) {
+		case *age.X25519Identity:
+			rec = id.Recipient().String()
+		case *age.HybridIdentity:
+			rec = id.Recipient().String()
+		}
+		if rec != "" && recSet[rec] {
 			return
 		}
 	}

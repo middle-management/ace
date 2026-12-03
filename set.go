@@ -49,7 +49,7 @@ func parseRecipients(recs []string, files []string) ([]age.Recipient, error) {
 
 	var recipients []age.Recipient
 	for _, r := range recs {
-		rec, err := age.ParseX25519Recipient(r)
+		rec, err := parseRecipient(r)
 		if err != nil {
 			return nil, err
 		}
@@ -70,6 +70,16 @@ func parseRecipients(recs []string, files []string) ([]age.Recipient, error) {
 		recipients = append(recipients, rec...)
 	}
 	return recipients, nil
+}
+
+// parseRecipient parses a single recipient given on the command line,
+// accepting the same native age types as a recipients file: post-quantum
+// hybrid (age1pq1...) and X25519 (age1...)
+func parseRecipient(s string) (age.Recipient, error) {
+	if strings.HasPrefix(s, "age1pq1") {
+		return age.ParseHybridRecipient(s)
+	}
+	return age.ParseX25519Recipient(s)
 }
 
 // encryptBlock assembles a complete v2 block: a fresh block key encrypted
