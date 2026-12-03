@@ -124,3 +124,34 @@ func TestWarnOnSelfLockout(t *testing.T) {
 		})
 	}
 }
+
+func TestWarnOnClassicRecipients(t *testing.T) {
+	x25519, err := age.GenerateX25519Identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	hybrid, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name       string
+		recipients []age.Recipient
+		warn       bool
+	}{
+		{"classic", []age.Recipient{x25519.Recipient()}, true},
+		{"post-quantum", []age.Recipient{hybrid.Recipient()}, false},
+	}
+	defer slog.SetDefault(slog.Default())
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			slog.SetDefault(slog.New(slog.NewTextHandler(buf, nil)))
+			warnOnClassicRecipients(tt.recipients)
+			if got := strings.Contains(buf.String(), "age-keygen -pq"); got != tt.warn {
+				t.Fatalf("warned = %v, want %v (log: %q)", got, tt.warn, buf.String())
+			}
+		})
+	}
+}

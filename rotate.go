@@ -70,6 +70,7 @@ func (cmd *Rotate) Run() error {
 			return err
 		}
 	}
+	warnOnClassicRecipients(recipients)
 
 	// keep the permissions of the file being replaced
 	mode := os.FileMode(0644)
