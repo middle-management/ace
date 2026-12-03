@@ -26,8 +26,14 @@ To begin using ACE, follow these simple steps:
 1.  **Create a key**:
 
     ```bash
-    age-keygen -o $XDG_CONFIG_HOME/ace/identity
+    age-keygen -pq -o $XDG_CONFIG_HOME/ace/identity
     ```
+
+    `-pq` creates a post-quantum hybrid (ML-KEM-768 + X25519) key and needs
+    age v1.3.0 or later. Plain X25519 keys still work, but all recipients
+    of a file must be the same kind: age refuses to mix post-quantum
+    (`age1pq1...`) and classic (`age1...`) recipients. See
+    [Migrating to post-quantum keys](#migrating-to-post-quantum-keys).
 
 2.  **Add a recipient**:
 
@@ -136,3 +142,41 @@ ACE leans on the simple and reliable age-encryption.org. The security of this im
 
 Note that only values are encrypted: variable names (and the number and size of values) are visible in plain text to anyone who can read the file. Do not put sensitive information in variable names.
 
+### Migrating to post-quantum keys
+
+ACE files are meant to be committed, so anyone who can read the repository
+can keep the ciphertext and try to decrypt it later. Each value is sealed
+with XChaCha20-Poly1305 under a random 256-bit key, and that key is
+encrypted to the recipients with age. With classic `age1...` recipients
+that step relies on X25519 elliptic-curve cryptography, which won't hold up
+against quantum computers and may be weakened sooner by new attacks.
+Post-quantum hybrid `age1pq1...` recipients combine ML-KEM-768 with X25519
+and stay secure as long as either one holds.
+
+Since one file can't mix the two kinds, switch all recipients at once:
+
+1. Everyone with access (people and CI) creates a new key next to the old
+   one, and shares the public key:
+
+   ```bash
+   age-keygen -pq -o $XDG_CONFIG_HOME/ace/identity.pq
+   age-keygen -y $XDG_CONFIG_HOME/ace/identity.pq
+   ```
+
+2. Replace the contents of `recipients.txt` with only the new `age1pq1...`
+   keys.
+
+3. Someone who can decrypt every block rotates the file, using their old
+   identity to decrypt (adding the new one avoids a lockout warning):
+
+   ```bash
+   ace rotate -i $XDG_CONFIG_HOME/ace/identity -i $XDG_CONFIG_HOME/ace/identity.pq
+   ```
+
+4. Commit `.env.ace` and `recipients.txt`. Everyone then moves
+   `identity.pq` to `identity`, and CI secrets are updated to the new keys.
+
+Rotating only re-encrypts the current file: the old blocks encrypted to
+classic keys stay in the git history. If the values need protecting from
+someone who already has a copy of the repository, change the secrets
+themselves (passwords, API keys, tokens), not just their encryption.

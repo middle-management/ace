@@ -50,7 +50,9 @@ func (Main) Version() string {
 
 func (Main) Epilogue() string {
 	return `Getting started:
-  age-keygen -o "$XDG_CONFIG_HOME/ace/identity"    create an identity (once per user/machine)
+  age-keygen -pq -o "$XDG_CONFIG_HOME/ace/identity"
+                                                   create a post-quantum identity (once per
+                                                   user/machine, needs age v1.3.0 or later)
   age-keygen -y "$XDG_CONFIG_HOME/ace/identity" >> recipients.txt
                                                    register its public key as a recipient
 

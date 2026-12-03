@@ -91,8 +91,10 @@ full reference.
 
 ## Sharing access / onboarding a recipient
 
-1. The new person or machine creates an identity:
-   `age-keygen -o "$XDG_CONFIG_HOME/ace/identity"`
+1. The new person or machine creates a post-quantum identity (age v1.3.0
+   or later): `age-keygen -pq -o "$XDG_CONFIG_HOME/ace/identity"`. Use the
+   same key type as the existing recipients: age refuses to encrypt to a mix
+   of post-quantum (`age1pq1...`) and classic (`age1...`) keys.
 2. They add its public key to the recipients:
    `age-keygen -y "$XDG_CONFIG_HOME/ace/identity" >> recipients.txt`
 3. Someone who can already decrypt re-encrypts existing values to the new
