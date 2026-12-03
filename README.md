@@ -153,7 +153,8 @@ against quantum computers and may be weakened sooner by new attacks.
 Post-quantum hybrid `age1pq1...` recipients combine ML-KEM-768 with X25519
 and stay secure as long as either one holds.
 
-Since one file can't mix the two kinds, switch all recipients at once:
+`ace set` and `ace rotate` print a warning while any recipient is a classic
+key. Since one file can't mix the two kinds, switch all recipients at once:
 
 1. Everyone with access (people and CI) creates a new key next to the old
    one, and shares the public key:

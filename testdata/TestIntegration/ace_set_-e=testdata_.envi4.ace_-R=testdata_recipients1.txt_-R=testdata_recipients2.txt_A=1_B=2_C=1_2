@@ -1,0 +1,1 @@
+time=1970-01-01T00:00:00.000Z level=WARN msg="encrypting to classic X25519 recipients, which are not post-quantum secure; switch all recipients to keys from `age-keygen -pq` (see \"Migrating to post-quantum keys\" in the README)" version=test classic=2

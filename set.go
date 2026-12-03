@@ -6,6 +6,7 @@ import (
 	"encoding/base32"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"strings"
 	"unicode"
@@ -80,6 +81,21 @@ func parseRecipient(s string) (age.Recipient, error) {
 		return age.ParseHybridRecipient(s)
 	}
 	return age.ParseX25519Recipient(s)
+}
+
+// warnOnClassicRecipients nudges towards post-quantum keys when any recipient
+// is a classic X25519 key. age won't mix the two kinds in one file, so the
+// switch has to cover all recipients at once.
+func warnOnClassicRecipients(recipients []age.Recipient) {
+	classic := 0
+	for _, r := range recipients {
+		if _, ok := r.(*age.X25519Recipient); ok {
+			classic++
+		}
+	}
+	if classic > 0 {
+		slog.Warn("encrypting to classic X25519 recipients, which are not post-quantum secure; switch all recipients to keys from `age-keygen -pq` (see \"Migrating to post-quantum keys\" in the README)", "classic", classic)
+	}
 }
 
 // encryptBlock assembles a complete v2 block: a fresh block key encrypted
@@ -200,6 +216,7 @@ func (cmd *Set) Run() error {
 	if err != nil {
 		return err
 	}
+	warnOnClassicRecipients(recipients)
 
 	dst, err := os.OpenFile(cmd.EnvFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
