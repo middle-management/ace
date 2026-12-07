@@ -3,7 +3,7 @@ module github.com/middle-management/ace
 go 1.27.4
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/alexflint/go-arg v1.6.1
 	golang.org/x/crypto v0.59.0
 	golang.org/x/sys v0.50.0
